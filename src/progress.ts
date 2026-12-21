@@ -26,15 +26,3 @@ export async function markUnread(c: ComicMeta) {
   const old = await getProgress(c.id);
   await saveProgress({ id: c.id, page: 0, finished: false, rtl: old?.rtl ?? false, lastOpened: 0 });
 }
-
-/** Temporary, for testing the rows before the reader exists (removed in Milestone D). */
-export async function setHalfway(c: ComicMeta) {
-  const old = await getProgress(c.id);
-  await saveProgress({
-    id: c.id,
-    page: Math.floor((c.pageCount ?? 2) / 2),
-    finished: false,
-    rtl: old?.rtl ?? false,
-    lastOpened: Date.now(),
-  });
-}

@@ -1,6 +1,8 @@
 import { getCover, listComics, listProgress, onChange, removeComic, type ComicMeta, type Progress } from './db';
+import { logEvent } from './errorlog';
 import { importFiles, retryComic } from './import/importer';
-import { fraction, isStarted, markFinished, markUnread, setHalfway } from './progress';
+import { fraction, isStarted, markFinished, markUnread } from './progress';
+import { openReader } from './reader/reader';
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -101,7 +103,10 @@ export function mountLibrary(root: HTMLElement, openSettings: () => void) {
     if (el.closest('.retry')) retryComic(id);
     else if (el.closest('.more')) openMenu(id);
     else if (items.get(id)?.c.status === 'ready') {
-      toast(['The reader arrives in the next milestone. For now, use ⋯ or press-and-hold on a cover to try the menu.']);
+      openReader(id).catch((e) => {
+        logEvent('open-reader', e);
+        toast([`Couldn’t open this comic: ${e instanceof Error ? e.message : e}`]);
+      });
     }
   });
 
@@ -114,7 +119,6 @@ export function mountLibrary(root: HTMLElement, openSettings: () => void) {
     if (c.status === 'ready') {
       if (!p?.finished) actions.push({ label: 'Mark as finished', run: () => markFinished(c) });
       if (p?.finished || isStarted(p)) actions.push({ label: 'Mark as unread', run: () => markUnread(c) });
-      if ((c.pageCount ?? 0) > 1) actions.push({ label: 'Set progress to halfway (test only)', run: () => setHalfway(c) });
     }
     if (c.status === 'error') actions.push({ label: 'Retry', run: () => retryComic(c.id) });
     actions.push({

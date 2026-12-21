@@ -22,30 +22,34 @@ function scaledCanvas(w: number, h: number) {
   return { canvas, ctx };
 }
 
-/** Decode an image Blob and downscale it to a ~400px-wide JPEG thumbnail. */
-export async function coverFromImage(blob: Blob): Promise<Blob> {
-  let src: CanvasImageSource;
-  let w: number, h: number;
-  let cleanup = () => {};
+export interface DecodedImage { src: CanvasImageSource; w: number; h: number; close(): void }
+
+/** Decode an image Blob. Call close() when finished to free its memory. */
+export async function decodeImage(blob: Blob): Promise<DecodedImage> {
   try {
     const bmp = await createImageBitmap(blob);
-    src = bmp; w = bmp.width; h = bmp.height; cleanup = () => bmp.close();
+    return { src: bmp, w: bmp.width, h: bmp.height, close: () => bmp.close() };
   } catch {
     // Fallback for image types createImageBitmap can't handle.
     const url = URL.createObjectURL(blob);
     const img = new Image();
     img.src = url;
-    try { await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error('Could not decode the first page image.'); }
-    src = img; w = img.naturalWidth; h = img.naturalHeight; cleanup = () => URL.revokeObjectURL(url);
+    try { await img.decode(); } catch { URL.revokeObjectURL(url); throw new Error('Could not decode an image.'); }
+    return { src: img, w: img.naturalWidth, h: img.naturalHeight, close: () => URL.revokeObjectURL(url) };
   }
+}
+
+/** Decode an image Blob and downscale it to a ~400px-wide JPEG thumbnail. */
+export async function coverFromImage(blob: Blob): Promise<Blob> {
+  const img = await decodeImage(blob);
   try {
-    const { canvas, ctx } = scaledCanvas(w, h);
-    ctx.drawImage(src, 0, 0, canvas.width, canvas.height);
+    const { canvas, ctx } = scaledCanvas(img.w, img.h);
+    ctx.drawImage(img.src, 0, 0, canvas.width, canvas.height);
     const out = await canvasToJpeg(canvas);
     releaseCanvas(canvas);
     return out;
   } finally {
-    cleanup();
+    img.close();
   }
 }
 

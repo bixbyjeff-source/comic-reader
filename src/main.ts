@@ -78,3 +78,6 @@ const updateSW = registerSW({
   onRegisterError(e) { logEvent('service-worker', e); },
 });
 $('do-update').onclick = () => updateSW(true);
+
+// iOS Safari's own pinch-zoom would fight the reader's pinch gesture.
+document.addEventListener('gesturestart', (e) => e.preventDefault());

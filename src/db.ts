@@ -58,7 +58,11 @@ export async function putCover(id: string, blob: Blob) { await (await getDB()).p
 export async function getCover(id: string) { return (await getDB()).get('covers', id); }
 export async function getProgress(id: string) { return (await getDB()).get('progress', id); }
 export async function listProgress() { return (await getDB()).getAll('progress'); }
-export async function saveProgress(p: Progress) { await (await getDB()).put('progress', p); notify(); }
+// `refreshUi: false` is used while reading, so the library behind the reader doesn't re-render on every page.
+export async function saveProgress(p: Progress, refreshUi = true) {
+  await (await getDB()).put('progress', p);
+  if (refreshUi) notify();
+}
 
 export async function removeComic(id: string) {
   const db = await getDB();
