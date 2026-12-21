@@ -63,7 +63,8 @@ const updateSW = registerSW({
     if (!reg) return;
     // Look for a new version at launch (here), whenever the app returns to the
     // foreground, and hourly if left open.
-    const check = () => reg.update().catch(() => {});
+    // Skip the check when offline so iOS doesn't pop up its "turn off Airplane Mode" alert.
+    const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
     setInterval(check, 60 * 60 * 1000);
   },
