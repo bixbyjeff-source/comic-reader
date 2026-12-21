@@ -35,7 +35,7 @@ export default defineConfig({
       },
       workbox: {
         // Cache every built file so the app works fully offline.
-        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,mjs}'],
+        globPatterns: ['**/*.{js,css,html,png,svg,webmanifest,mjs}', 'pdfjs/**/*'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: `${base}index.html`,
         cleanupOutdatedCaches: true,
@@ -43,3 +43,4 @@ export default defineConfig({
     }),
   ],
 });
+

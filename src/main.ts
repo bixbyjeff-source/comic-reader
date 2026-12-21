@@ -1,6 +1,7 @@
 import './styles.css';
 import { registerSW } from 'virtual:pwa-register';
 import { clearLog, formatLog, installGlobalErrorHandlers, logEvent } from './errorlog';
+import { mountLibrary } from './library';
 
 installGlobalErrorHandlers();
 
@@ -10,16 +11,12 @@ const standalone =
   matchMedia('(display-mode: standalone)').matches;
 
 app.innerHTML = `
-  <main class="hello">
-    <div class="logo">📚</div>
-    <h1>Comic Reader</h1>
-    <p>Milestone A: the app shell is working.</p>
-    <p class="status" id="status"></p>
-    <button id="open-settings">Settings</button>
-  </main>
+  <main id="library"></main>
   <div id="settings" class="sheet" hidden>
     <div class="sheet-inner">
       <header><h2>Settings</h2><button id="close-settings">Done</button></header>
+      <h3>Storage</h3>
+      <p class="muted" id="storage">Checking…</p>
       <h3>About</h3>
       <p class="muted">Version ${__APP_VERSION__}<br>Running as installed app: <b id="sa"></b></p>
       <h3>Error log</h3>
@@ -28,7 +25,6 @@ app.innerHTML = `
         <button id="refresh-log">Refresh</button>
         <button id="copy-log">Copy</button>
         <button id="clear-log">Clear</button>
-        <button id="test-err">Add test error</button>
       </div>
     </div>
   </div>
@@ -40,29 +36,40 @@ app.innerHTML = `
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 $('sa').textContent = standalone ? 'yes' : 'no (open from the Home Screen icon)';
-$('status').textContent = navigator.onLine ? 'Online' : 'Offline (and still working!)';
-addEventListener('online', () => ($('status').textContent = 'Online'));
-addEventListener('offline', () => ($('status').textContent = 'Offline (and still working!)'));
+
+const mb = (n: number) => (n >= 1e9 ? `${(n / 1e9).toFixed(2)} GB` : `${(n / 1e6).toFixed(1)} MB`);
+async function showStorage() {
+  try {
+    const est = await navigator.storage.estimate();
+    const persisted = (await navigator.storage.persisted?.()) ?? false;
+    $('storage').innerHTML = `Used: <b>${mb(est.usage ?? 0)}</b> of about ${mb(est.quota ?? 0)} available.<br>` +
+      `Protected from automatic clean-up: <b>${persisted ? 'yes' : 'not yet'}</b>`;
+  } catch (e) {
+    $('storage').textContent = 'Storage info isn’t available on this device.';
+    logEvent('storage-estimate', e);
+  }
+}
 
 const showLog = () => ($('log').textContent = formatLog());
-$('open-settings').onclick = () => { showLog(); $('settings').hidden = false; };
+const openSettings = () => { showLog(); showStorage(); $('settings').hidden = false; };
 $('close-settings').onclick = () => ($('settings').hidden = true);
-$('refresh-log').onclick = showLog;
+$('refresh-log').onclick = () => { showLog(); showStorage(); };
 $('clear-log').onclick = () => { clearLog(); showLog(); };
-$('test-err').onclick = () => { logEvent('test', new Error('This is a test error')); showLog(); };
 $('copy-log').onclick = async () => {
   try { await navigator.clipboard.writeText(formatLog()); } catch (e) { logEvent('copy', e); }
 };
 
+mountLibrary($('library'), openSettings);
+
+// Ask the browser not to clear our storage when space is low (a full version of
+// this arrives in the polish milestone; harmless to request early).
+navigator.storage?.persist?.().catch(() => {});
+
 // --- Service worker + update handling -------------------------------------
-// When a new version is deployed, the browser downloads it in the background.
-// It waits until you tap "Update", then the app reloads on the new version.
 const updateSW = registerSW({
   onNeedRefresh() { $('update').hidden = false; },
   onRegisteredSW(_url, reg) {
     if (!reg) return;
-    // Look for a new version at launch (here), whenever the app returns to the
-    // foreground, and hourly if left open.
     // Skip the check when offline so iOS doesn't pop up its "turn off Airplane Mode" alert.
     const check = () => { if (navigator.onLine) reg.update().catch(() => {}); };
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });

@@ -1,7 +1,7 @@
 # Comic Reader (PWA)
 
 A personal comic reader (CBZ + PDF) that runs in Safari on iPad and installs to the Home Screen.
-Hosted free on GitHub Pages. **Current milestone: A — installable shell.**
+Hosted free on GitHub Pages. **Current milestone: A â€” installable shell.**
 
 ## One-time setup
 
@@ -11,9 +11,9 @@ Then **close and reopen** your terminal and check: `git --version`.
 
 ### 2. Create a GitHub account and repository
 1. Sign up at https://github.com (free).
-2. Click **+ → New repository**. Name it e.g. `comic-reader`. Choose **Public** (free GitHub Pages on a free
+2. Click **+ â†’ New repository**. Name it e.g. `comic-reader`. Choose **Public** (free GitHub Pages on a free
    account requires public). Do **not** tick "Add a README". Click **Create repository**.
-   Your comics are never in the repo — they live only on your iPad.
+   Your comics are never in the repo â€” they live only on your iPad.
 
 ### 3. Push the code
 In a terminal inside this project folder (replace `YOURNAME` and the repo name):
@@ -28,16 +28,16 @@ git push -u origin main
 The first push opens a browser window to sign in to GitHub.
 
 ### 4. Turn on GitHub Pages
-Repo page → **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-Then open the repo's **Actions** tab: a "Deploy to GitHub Pages" run starts (≈1 minute). If it ran *before* you
-enabled Pages and failed, click it → **Re-run all jobs**.
+Repo page â†’ **Settings â†’ Pages â†’ Build and deployment â†’ Source: GitHub Actions**.
+Then open the repo's **Actions** tab: a "Deploy to GitHub Pages" run starts (â‰ˆ1 minute). If it ran *before* you
+enabled Pages and failed, click it â†’ **Re-run all jobs**.
 
 ### 5. Find your URL
-`https://YOURNAME.github.io/comic-reader/` (also shown in the finished deploy job and on Settings → Pages).
+`https://YOURNAME.github.io/comic-reader/` (also shown in the finished deploy job and on Settings â†’ Pages).
 
 ### 6. Install on iPad
 1. Open the URL in **Safari** (must be Safari).
-2. Tap the **Share** button → **Add to Home Screen** → **Add**.
+2. Tap the **Share** button â†’ **Add to Home Screen** â†’ **Add**.
 3. Launch it from the new icon. Settings should say "Running as installed app: yes".
 
 ## Pushing updates later
@@ -50,7 +50,7 @@ GitHub rebuilds and deploys automatically (check the Actions tab for a green tic
 
 ### How the iPad picks up updates
 The app checks for a new version each time you open it or return to it. When one is found it downloads in the
-background and a **"A new version is available — Update"** banner appears. Tap **Update** and it reloads on the
+background and a **"A new version is available â€” Update"** banner appears. Tap **Update** and it reloads on the
 new version. Settings shows the build time so you can confirm which version you have.
 If you ever seem stuck on an old version: fully close the app (swipe it away in the app switcher) and reopen it
 twice. Last resort: delete the Home Screen icon and re-add it (this would erase stored comics once they exist).
@@ -69,8 +69,9 @@ npm run build      # type-check + production build into dist/
 code changes.
 
 ## Dependencies
-- Runtime: `idb`, `fflate`, `pdfjs-dist` (installed now, used from Milestone B)
+- Runtime: `idb` (IndexedDB), `fflate` (unzipping CBZ), `pdfjs-dist` (PDFs)
 - Dev: `vite`, `typescript` (pinned to v5 — v7's native compiler crashed on Windows), `vite-plugin-pwa`, `@types/node`
 
 ## Error log
-Settings → Error log shows errors captured on the device. Use **Copy** and paste it to me when reporting a problem.
+Settings â†’ Error log shows errors captured on the device. Use **Copy** and paste it to me when reporting a problem.
+
