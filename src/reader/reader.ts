@@ -49,6 +49,8 @@ class Reader {
   private prefetchChain: Promise<unknown> = Promise.resolve();
 
   private dirty = false;
+  private freed = false; // page memory released while the app is in the background
+  private autoHide: number | undefined;
   private saveTimer: number | undefined;
   private resizeTimer: number | undefined;
   private closed = false;
@@ -87,7 +89,7 @@ class Reader {
 
     this.gestures = new ZoomGestures(this.stage, this.zoomEl, {
       tap: (zone) => {
-        if (zone === 'center') this.root.classList.toggle('show-ui');
+        if (zone === 'center') { clearTimeout(this.autoHide); this.root.classList.toggle('show-ui'); }
         else this.step(zone === 'right' ? 1 : -1);
       },
       swipe: (dir) => this.step(dir === 'left' ? 1 : -1),
@@ -111,6 +113,10 @@ class Reader {
     this.resizeObs.observe(this.stage);
 
     this.rebuild(this.page);
+
+    // Show the controls for a moment so you know they're there; tap the middle any time to toggle them.
+    this.root.classList.add('show-ui');
+    this.autoHide = window.setTimeout(() => this.root.classList.remove('show-ui'), 2200);
   }
 
   // ------------------------------------------------------------------ layout
@@ -153,7 +159,7 @@ class Reader {
     if (i < 0 || i >= this.count || this.cache.has(i)) return;
     // one background render at a time, and only if the page is still wanted when its turn comes
     this.prefetchChain = this.prefetchChain.then(() => {
-      if (this.closed || !this.wanted(i)) return;
+      if (this.closed || this.freed || !this.wanted(i)) return;
       return this.getPage(i).catch(() => {});
     });
   }
@@ -347,13 +353,24 @@ class Reader {
   }
 
   // Save right away when the app is backgrounded or closed (iOS can end it at any moment).
-  private onHidden = () => { void this.flush(); };
+  // Also hand the page bitmaps back while hidden: a small app is far less likely to be killed by iOS,
+  // and on return the current page is simply drawn again.
+  private onHidden = () => {
+    void this.flush();
+    if (document.hidden) {
+      if (!this.freed) { this.freed = true; this.token++; this.dropCache(); }
+    } else if (this.freed) {
+      this.freed = false;
+      this.show(this.cur, 0);
+    }
+  };
 
   // ------------------------------------------------------------------ close
   private async close(deleteComic = false) {
     if (this.closed) return;
     this.closed = true;
     clearTimeout(this.resizeTimer);
+    clearTimeout(this.autoHide);
     this.resizeObs?.disconnect();
     document.removeEventListener('keydown', this.onKey);
     document.removeEventListener('visibilitychange', this.onHidden);

@@ -3,7 +3,7 @@
 A personal comic reader (CBZ + PDF) that runs in Safari on iPad and installs to the Home Screen.
 Hosted free on GitHub Pages. Everything stays on your device — your comics are never uploaded anywhere.
 
-**Status:** milestones A–D done (installable shell, import + covers, home screen, reader). E (polish) is next.
+**Status:** v1 complete — installable shell, import + covers, home screen, reader, polish.
 
 ## One-time setup
 
@@ -52,8 +52,10 @@ enabled Pages and failed, click it → **Re-run all jobs**.
 - **Controls bar:** page slider, **Two pages** (landscape spreads; the cover is always alone), **Right to left**
   (manga; remembered per comic) and **Finished / Remove** (deletes the comic and its cover from the app, with confirmation).
 - **Progress** is saved as you read. Reaching the last page marks the comic finished. Reopening a finished comic starts at page 1.
-- **Settings (⚙︎):** storage used, whether storage is protected from automatic clean-up, and the **error log**
-  (use **Copy** and send it to me if something goes wrong).
+- **Settings (⚙︎):** library size and storage used, whether storage is protected from automatic clean-up (with a
+  button to retry), **Check for updates** / **Reload app**, and the **error log** (use **Copy** and send it to me
+  if something goes wrong).
+- **Offline:** once opened online, the whole app — including the PDF engine — works in airplane mode.
 
 ## Pushing updates later
 ```powershell
@@ -67,8 +69,11 @@ GitHub rebuilds and deploys automatically (check the Actions tab for a green tic
 The app checks for a new version each time you open it or return to it. When one is found it downloads in the
 background and an **"A new version is available — Update"** banner appears. Tap **Update** and it reloads on the
 new version. Settings shows the build time so you can confirm which version you have.
-If you ever seem stuck on an old version: fully close the app (swipe it away in the app switcher) and reopen it
-twice. Last resort: delete the Home Screen icon and re-add it — **this erases your stored comics**.
+If you ever seem stuck on an old version: open **Settings → Check for updates**, or fully close the app (swipe it
+away in the app switcher) and reopen it twice. Last resort: delete the Home Screen icon and re-add it —
+**this erases your stored comics**.
+
+Tip: if you're mid-comic when a new version arrives, the banner appears when you go back to the library.
 
 ## Memory notes (why it stays fast on iPad)
 - A CBZ is never fully loaded: only its file list is read, then single pages are pulled out on demand.

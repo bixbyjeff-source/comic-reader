@@ -147,3 +147,8 @@ button.big { padding: 16px 28px; font-size: 18px; border-radius: 16px; }
 .rd-label { min-width: 84px; text-align: center; font-variant-numeric: tabular-nums; color: var(--muted); }
 .rd-slider { flex: 1; height: 44px; accent-color: var(--accent); }
 @media (max-width: 640px) { .rd-actions button { padding: 8px 10px; font-size: 13px; } .rd-title { display: none; } }
+
+/* ---------- polish (Milestone E) ---------- */
+#library { overscroll-behavior-y: contain; }   /* no rubber-band / pull-to-refresh on the home screen */
+.sheet { overscroll-behavior: contain; }
+button:disabled { opacity: .5; }
