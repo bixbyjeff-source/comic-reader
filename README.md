@@ -87,7 +87,12 @@ npm install
 npm run dev        # http://localhost:5173
 npm run build      # type-check + production build into dist/
 ```
-`npm run icons` regenerates the placeholder icons in `public/icons/`.
+## Changing the icon
+The artwork lives in `design/icon.svg` (keep the drawing inside the middle ~75% so iOS's rounded corners don't clip it).
+The PNGs the app actually uses are in `public/icons/` (`apple-touch-icon.png` 180px, `icon-192.png`,
+`icon-512.png`, `icon-maskable-512.png`). To change the icon, edit the SVG and ask me to re-render the PNGs, or
+export 180/192/512 px PNGs from any image editor over those files. After pushing, **remove and re-add the Home Screen
+icon** — iOS only reads the icon when an app is added.
 
 ## How the base path works
 `vite.config.ts` reads the repo name from GitHub Actions (`GITHUB_REPOSITORY`) and sets Vite's `base` to
